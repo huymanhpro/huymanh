@@ -3,209 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ thống xác thực</title>
+    <title>Xử lý liên kết</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
         body {
-            background-color: #0d1117;
-            color: #00ff41;
-            font-family: 'Courier New', Courier, monospace;
-            height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f2f5;
             display: flex;
             justify-content: center;
             align-items: center;
-            overflow: hidden;
+            height: 100vh;
+            margin: 0;
         }
-
-        /* Màn hình nút bấm ban đầu */
-        #start-screen {
+        .container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             text-align: center;
-            z-index: 10;
+            width: 100%;
+            max-width: 420px;
         }
-
-        #start-btn {
-            background-color: #238636;
+        h2 {
+            margin-top: 0;
+            color: #1c1e21;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        button {
+            background-color: #0066ff;
             color: white;
             border: none;
-            padding: 18px 40px;
-            font-size: 20px;
-            font-weight: bold;
+            padding: 12px 24px;
+            font-size: 16px;
             border-radius: 8px;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(35, 134, 54, 0.4);
-            transition: transform 0.2s, background-color 0.2s;
-        }
-
-        #start-btn:hover {
-            background-color: #2ea043;
-            transform: scale(1.05);
-        }
-
-        /* Hiệu ứng lóa sáng chụp màn hình */
-        #flash-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: #ffffff;
-            opacity: 0;
-            pointer-events: none;
-            z-index: 9999;
-        }
-
-        .flash-active {
-            animation: cameraFlash 0.6s ease-out;
-        }
-
-        @keyframes cameraFlash {
-            0% { opacity: 1; }
-            100% { opacity: 0; }
-        }
-
-        /* Màn hình Terminal Hacker */
-        #terminal {
-            display: none;
-            width: 95%;
-            max-width: 800px;
-            height: 85vh;
-            background-color: #000000;
-            border: 1px solid #00ff41;
-            border-radius: 6px;
-            padding: 20px;
-            overflow-y: auto;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
-            font-size: 15px;
-            line-height: 1.5;
-        }
-
-        .log-line {
-            margin-bottom: 6px;
-            word-break: break-all;
-        }
-
-        .warning {
-            color: #ffbd2e;
-        }
-
-        .error {
-            color: #ff5f56;
-        }
-
-        /* Thông báo kết thúc NHM */
-        .final-box {
-            margin-top: 25px;
-            padding: 20px;
-            border: 2px solid #ff5f56;
-            background-color: rgba(255, 95, 86, 0.15);
-            color: #ff5f56;
-            text-align: center;
-            font-size: 22px;
+            width: 100%;
             font-weight: bold;
-            animation: blink 1s infinite;
+            transition: background 0.2s;
         }
-
-        @keyframes blink {
-            50% { opacity: 0.6; }
+        button:hover {
+            background-color: #0052cc;
+        }
+        .hidden {
+            display: none;
+        }
+        /* Hiệu ứng vòng xoay loading */
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0066ff;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .success-box {
+            color: #155724;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 500;
         }
     </style>
 </head>
 <body>
 
-    <!-- Lớp phủ lóa sáng -->
-    <div id="flash-overlay"></div>
-
-    <!-- Giao diện bắt đầu -->
-    <div id="start-screen">
-        <button id="start-btn">BẮT ĐẦU</button>
+<div class="container">
+    <h2>Nhập liên kết bài làm</h2>
+    
+    <!-- Khu vực nhập link -->
+    <div id="inputSection">
+        <input type="text" id="linkInput" placeholder="Dán đường link tại đây...">
+        <button onclick="startProcess()">Bắt đầu chạy</button>
     </div>
 
-    <!-- Giao diện dòng lệnh -->
-    <div id="terminal"></div>
+    <!-- Khu vực loading 5s -->
+    <div id="loadingSection" class="hidden">
+        <div class="spinner"></div>
+        <p id="loadingText">Đang xử lý dữ liệu, vui lòng chờ (5s)...</p>
+    </div>
 
-    <script>
-        const startBtn = document.getElementById('start-btn');
-        const startScreen = document.getElementById('start-screen');
-        const flashOverlay = document.getElementById('flash-overlay');
-        const terminal = document.getElementById('terminal');
+    <!-- Khu vực thông báo hoàn thành -->
+    <div id="resultSection" class="hidden">
+        <div class="success-box">
+            ✅ Đã hoàn thành bài! Vui lòng load lại trang.
+        </div>
+    </div>
+</div>
 
-        // Tạo âm thanh "tách" chụp ảnh bằng Web Audio API (không cần file mp3 ngoài)
-        function playShutterSound() {
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(1000, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.08);
-                gain.gain.setValueAtTime(0.5, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.09);
-            } catch (e) {}
+<script>
+    function startProcess() {
+        const link = document.getElementById("linkInput").value.trim();
+        
+        if (!link) {
+            alert("Vui lòng dán link trước khi chạy!");
+            return;
         }
 
-        // Danh sách các câu lệnh chạy giả lập
-        const commands = [
-            { text: "[SYSTEM] Đã chụp ảnh màn hình & camera trước thành công (IMG_2026_CAPTURE.jpg)...", type: "warning", delay: 300 },
-            { text: "[INFO] Đang khởi tạo kết nối ngầm tới máy chủ...", type: "normal", delay: 400 },
-            { text: "[SCAN] Truy xuất thông tin thiết bị: " + navigator.platform, type: "normal", delay: 350 },
-            { text: "[SCAN] Trình duyệt: " + navigator.userAgent.slice(0, 55) + "...", type: "normal", delay: 300 },
-            { text: "[BYPASS] Đang vượt qua tường lửa bảo mật cục bộ... [OK]", type: "normal", delay: 500 },
-            { text: "[EXTRACT] Đang nén dữ liệu bộ nhớ đệm (Cache & Cookies)...", type: "warning", delay: 450 },
-            { text: "0x4F8A9C: 11010100 10101110 00110101 11110001 [ENCRYPTED]", type: "normal", delay: 150 },
-            { text: "0x8B2E1D: 01011100 11001010 10011011 01100100 [ENCRYPTED]", type: "normal", delay: 150 },
-            { text: "0x9C4F7A: 11100110 00111001 10100101 11011010 [ENCRYPTED]", type: "normal", delay: 150 },
-            { text: "[UPLOAD] Đang thiết lập đường truyền tới máy chủ NHM...", type: "warning", delay: 600 },
-            { text: "[UPLOAD] Tiến độ tải lên: 24%...", type: "normal", delay: 300 },
-            { text: "[UPLOAD] Tiến độ tải lên: 68%...", type: "normal", delay: 300 },
-            { text: "[UPLOAD] Tiến độ tải lên: 100% - Hoàn tất!", type: "normal", delay: 400 },
-            { text: "[STATUS] Xóa dấu vết truy cập trên thiết bị... [DONE]", type: "error", delay: 500 }
-        ];
+        // Ẩn ô nhập, hiện hiệu ứng loading
+        document.getElementById("inputSection").classList.add("hidden");
+        document.getElementById("loadingSection").classList.remove("hidden");
 
-        startBtn.addEventListener('click', () => {
-            // 1. Kích hoạt hiệu ứng lóa sáng + tiếng chụp ảnh
-            playShutterSound();
-            flashOverlay.classList.add('flash-active');
-
-            // 2. Ẩn nút bắt đầu và hiện màn hình hacker ngay lúc chớp sáng
-            setTimeout(() => {
-                startScreen.style.display = 'none';
-                terminal.style.display = 'block';
-                runHackerLogs(0);
-            }, 150);
-        });
-
-        function runHackerLogs(index) {
-            if (index < commands.length) {
-                const item = commands[index];
-                const line = document.createElement('div');
-                line.className = 'log-line ' + item.type;
-                line.textContent = `> ${item.text}`;
-                terminal.appendChild(line);
-                terminal.scrollTop = terminal.scrollHeight;
-
-                setTimeout(() => {
-                    runHackerLogs(index + 1);
-                }, item.delay);
+        // Đếm ngược 5 giây
+        let timeLeft = 5;
+        const loadingText = document.getElementById("loadingText");
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            if (timeLeft > 0) {
+                loadingText.innerText = `Đang xử lý dữ liệu, vui lòng chờ (${timeLeft}s)...`;
             } else {
-                // 3. Hiển thị thông báo kết thúc
-                setTimeout(() => {
-                    const finalBox = document.createElement('div');
-                    finalBox.className = 'final-box';
-                    finalBox.innerHTML = "⚠️ ĐÃ GỬI VỀ NHM THÀNH CÔNG ⚠️";
-                    terminal.appendChild(finalBox);
-                    terminal.scrollTop = terminal.scrollHeight;
-                }, 400);
+                clearInterval(countdown);
             }
-        }
-    </script>
+        }, 1000);
+
+        // Sau đúng 5000ms (5 giây) thì hiện thông báo hoàn thành
+        setTimeout(() => {
+            document.getElementById("loadingSection").classList.add("hidden");
+            document.getElementById("resultSection").classList.remove("hidden");
+        }, 5000);
+    }
+</script>
+
 </body>
 </html>
