@@ -3,140 +3,337 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xử lý liên kết</title>
+    <title>NHM SYSTEM - TERMINAL</title>
     <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f0f2f5;
+            background-color: #050505;
+            color: #00ff41;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
         }
-        .container {
-            background: white;
-            padding: 30px 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            text-align: center;
+
+        /* Hiệu ứng nền ma trận nhẹ */
+        canvas#matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            max-width: 420px;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.25;
         }
-        h2 {
-            margin-top: 0;
-            color: #1c1e21;
+
+        .container {
+            position: relative;
+            z-index: 1;
+            background: rgba(10, 15, 10, 0.9);
+            border: 2px solid #00ff41;
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.4);
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 8px;
+            text-align: center;
         }
-        input[type="text"] {
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #00ff41;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px #00ff41;
+        }
+
+        .clock {
+            font-size: 16px;
+            color: #00ff41;
+            background: #001a05;
+            padding: 5px 10px;
+            border: 1px solid #00ff41;
+            border-radius: 4px;
+        }
+
+        .auth-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #004d13;
+            background: #020d04;
+            border-radius: 5px;
+        }
+
+        .auth-section input {
+            background: #000;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 10px;
+            width: 65%;
+            font-size: 16px;
+            outline: none;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .auth-section button {
+            background: #00ff41;
+            color: #000;
+            border: none;
+            padding: 10px 15px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .auth-section button:hover {
+            background: #00cc33;
+            box-shadow: 0 0 10px #00ff41;
+        }
+
+        .status-bar {
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #a3ffb8;
+        }
+
+        .turns-count {
+            font-weight: bold;
+            color: #ffff00;
+        }
+
+        .card-selectors {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .select-box {
+            flex: 1;
+        }
+
+        .select-box label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        select {
             width: 100%;
             padding: 12px;
-            margin: 15px 0;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 15px;
-        }
-        button {
-            background-color: #0066ff;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            font-size: 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            width: 100%;
+            background: #000;
+            color: #00ff41;
+            border: 1px solid #00ff41;
+            font-size: 18px;
             font-weight: bold;
-            transition: background 0.2s;
+            text-align: center;
+            outline: none;
+            cursor: pointer;
         }
-        button:hover {
-            background-color: #0052cc;
+
+        select:disabled {
+            border-color: #333;
+            color: #555;
+            cursor: not-allowed;
         }
-        .hidden {
-            display: none;
-        }
-        /* Hiệu ứng vòng xoay loading */
-        .spinner {
-            border: 5px solid #f3f3f3;
-            border-top: 5px solid #0066ff;
-            border-radius: 50%;
-            width: 45px;
-            height: 45px;
-            animation: spin 1s linear infinite;
-            margin: 20px auto;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        .success-box {
-            color: #155724;
-            background-color: #d4edda;
-            border: 1px solid #c3e6cb;
+
+        .btn-start {
+            width: 100%;
             padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            font-weight: 500;
+            background: transparent;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 25px;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            background: #00ff41;
+            color: #000;
+            box-shadow: 0 0 20px #00ff41;
+        }
+
+        .btn-start:disabled {
+            border-color: #333;
+            color: #555;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            border: 2px solid #00ff41;
+            padding: 20px;
+            background: #000;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-label {
+            font-size: 12px;
+            margin-bottom: 10px;
+            color: #888;
+        }
+
+        .result-box {
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 0 0 15px currentColor;
+        }
+
+        /* Màu P là xanh, B là đỏ */
+        .color-p {
+            color: #00a8ff;
+        }
+
+        .color-b {
+            color: #ff2a2a;
+        }
+
+        .alert-msg {
+            color: #ff2a2a;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 10px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.4; }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Nhập liên kết bài làm</h2>
-    
-    <!-- Khu vực nhập link -->
-    <div id="inputSection">
-        <input type="text" id="linkInput" placeholder="Dán đường link tại đây...">
-        <button onclick="startProcess()">Bắt đầu chạy</button>
-    </div>
+    <canvas id="matrix"></canvas>
 
-    <!-- Khu vực loading 5s -->
-    <div id="loadingSection" class="hidden">
-        <div class="spinner"></div>
-        <p id="loadingText">Đang xử lý dữ liệu, vui lòng chờ (5s)...</p>
-    </div>
+    <div class="container">
+        <div class="header">
+            <div class="logo">NHM</div>
+            <div class="clock" id="liveClock">00:00:00</div>
+        </div>
 
-    <!-- Khu vực thông báo hoàn thành -->
-    <div id="resultSection" class="hidden">
-        <div class="success-box">
-            ✅ Đã hoàn thành bài! Vui lòng load lại trang.
+        <!-- Khu vực nhập mã ẩn (không có nút con mắt) -->
+        <div class="auth-section">
+            <input type="password" id="accessCode" placeholder="NHẬP MÃ..." autocomplete="off">
+            <button onclick="verifyCode()">XÁC NHẬN</button>
+            <div id="authMessage" style="margin-top: 8px; font-size: 12px;"></div>
+        </div>
+
+        <div class="status-bar">
+            TRẠNG THÁI: <span id="sysStatus" style="color: #ff2a2a;">ĐANG KHÓA</span> | 
+            LƯỢT CÒN: <span id="turnsLeft" class="turns-count">0</span>
+        </div>
+
+        <!-- 2 ô chọn lá bài -->
+        <div class="card-selectors">
+            <div class="select-box">
+                <label>LÁ BÀI 1</label>
+                <select id="card1" disabled>
+                    <option value="A">A</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="J">J</option>
+                    <option value="Q">Q</option>
+                    <option value="K">K</option>
+                </select>
+            </div>
+
+            <div class="select-box">
+                <label>LÁ BÀI 2</label>
+                <select id="card2" disabled>
+                    <option value="A">A</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="J">J</option>
+                    <option value="Q">Q</option>
+                    <option value="K">K</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn-start" id="startBtn" onclick="calculateResult()" disabled>BẮT ĐẦU</button>
+
+        <!-- Ô thứ 3 hiển thị kết quả P hoặc B -->
+        <div class="result-container">
+            <div class="result-label">KẾT QUẢ PHÂN TÍCH</div>
+            <div class="result-box" id="resultOutput">--</div>
+            <div class="alert-msg" id="warningMsg"></div>
         </div>
     </div>
-</div>
 
-<script>
-    function startProcess() {
-        const link = document.getElementById("linkInput").value.trim();
-        
-        if (!link) {
-            alert("Vui lòng dán link trước khi chạy!");
-            return;
+    <script>
+        // 1. Đồng hồ trực tiếp
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('liveClock').textContent = `${h}:${m}:${s}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 2. Quản lý mã truy cập & lượt dùng
+        let remainingTurns = 0;
+        let isUnlocked = false;
+
+        function verifyCode() {
+            const inputCode = document.getElementById('accessCode').value.trim();
+            const authMsg = document.getElementById('authMessage');
+
+            if (inputCode === "NHM") {
+                isUnlocked = true;
+                remainingTurns = 2;
+                document.getElementById('accessCode').value = "";
+                authMsg.style.color = "#00ff41";
+                authMsg.textContent = ">> MÃ HỢP LỆ! ĐÃ CẤP 2 LƯỢT LỆNH.";
+                document.getElementById('warningMsg').textContent = "";
+                document.getElementById('resultOutput').textContent = "--";
+                document.getElementById('resultOutput').className = "result-box";
+                updateUIState();
+            } else {
+                authMsg.style.color = "#ff2a2a";
+                authMsg.textContent = ">> SAI MÃ TRUY CẬP!";
+            }
         }
 
-        // Ẩn ô nhập, hiện hiệu ứng loading
-        document.getElementById("inputSection").classList.add("hidden");
-        document.getElementById("loadingSection").classList.remove("hidden");
-
-        // Đếm ngược 5 giây
-        let timeLeft = 5;
-        const loadingText = document.getElementById("loadingText");
-        
-        const countdown = setInterval(() => {
-            timeLeft--;
-            if (timeLeft > 0) {
-                loadingText.innerText = `Đang xử lý dữ liệu, vui lòng chờ (${timeLeft}s)...`;
-            } else {
-                clearInterval(countdown);
-            }
-        }, 1000);
-
-        // Sau đúng 5000ms (5 giây) thì hiện thông báo hoàn thành
-        setTimeout(() => {
-            document.getElementById("loadingSection").classList.add("hidden");
-            document.getElementById("resultSection").classList.remove("hidden");
-        }, 5000);
-    }
-</script>
-
-</body>
-</html>
+        function updateUIState() {
