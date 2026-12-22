@@ -23,7 +23,6 @@
             position: relative;
         }
 
-        /* Hiệu ứng nền ma trận nhẹ */
         canvas#matrix {
             position: fixed;
             top: 0;
@@ -32,17 +31,18 @@
             height: 100%;
             z-index: 0;
             opacity: 0.25;
+            pointer-events: none;
         }
 
         .container {
             position: relative;
-            z-index: 1;
-            background: rgba(10, 15, 10, 0.9);
+            z-index: 10;
+            background: rgba(10, 15, 10, 0.92);
             border: 2px solid #00ff41;
             box-shadow: 0 0 25px rgba(0, 255, 65, 0.4);
-            padding: 30px;
-            width: 90%;
-            max-width: 450px;
+            padding: 25px;
+            width: 92%;
+            max-width: 460px;
             border-radius: 8px;
             text-align: center;
         }
@@ -57,19 +57,30 @@
         }
 
         .logo {
-            font-size: 28px;
+            font-size: 30px;
             font-weight: bold;
             letter-spacing: 4px;
             text-shadow: 0 0 10px #00ff41;
         }
 
-        .clock {
-            font-size: 16px;
-            color: #00ff41;
+        .clock-box {
+            text-align: right;
             background: #001a05;
-            padding: 5px 10px;
+            padding: 6px 10px;
             border: 1px solid #00ff41;
             border-radius: 4px;
+        }
+
+        .clock-time {
+            font-size: 16px;
+            font-weight: bold;
+            color: #00ff41;
+        }
+
+        .clock-date {
+            font-size: 11px;
+            color: #8cffaa;
+            margin-top: 2px;
         }
 
         .auth-section {
@@ -80,12 +91,24 @@
             border-radius: 5px;
         }
 
+        .auth-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        /* Ẩn hoàn toàn nút con mắt trên mọi trình duyệt */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+
         .auth-section input {
             background: #000;
             border: 1px solid #00ff41;
             color: #00ff41;
             padding: 10px;
-            width: 65%;
+            flex: 1;
             font-size: 16px;
             outline: none;
             text-align: center;
@@ -96,7 +119,7 @@
             background: #00ff41;
             color: #000;
             border: none;
-            padding: 10px 15px;
+            padding: 10px 16px;
             font-weight: bold;
             cursor: pointer;
             font-size: 14px;
@@ -186,7 +209,7 @@
             border: 2px solid #00ff41;
             padding: 20px;
             background: #000;
-            min-height: 110px;
+            min-height: 115px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -200,12 +223,11 @@
         }
 
         .result-box {
-            font-size: 48px;
+            font-size: 52px;
             font-weight: bold;
             text-shadow: 0 0 15px currentColor;
         }
 
-        /* Màu P là xanh, B là đỏ */
         .color-p {
             color: #00a8ff;
         }
@@ -234,13 +256,17 @@
     <div class="container">
         <div class="header">
             <div class="logo">NHM</div>
-            <div class="clock" id="liveClock">00:00:00</div>
+            <div class="clock-box">
+                <div class="clock-time" id="liveTime">00:00:00</div>
+                <div class="clock-date" id="liveDate">00/00/0000</div>
+            </div>
         </div>
 
-        <!-- Khu vực nhập mã ẩn (không có nút con mắt) -->
         <div class="auth-section">
-            <input type="password" id="accessCode" placeholder="NHẬP MÃ..." autocomplete="off">
-            <button onclick="verifyCode()">XÁC NHẬN</button>
+            <div class="auth-row">
+                <input type="password" id="accessCode" placeholder="NHẬP MÃ..." autocomplete="new-password">
+                <button type="button" id="btnVerify">XÁC NHẬN</button>
+            </div>
             <div id="authMessage" style="margin-top: 8px; font-size: 12px;"></div>
         </div>
 
@@ -249,7 +275,6 @@
             LƯỢT CÒN: <span id="turnsLeft" class="turns-count">0</span>
         </div>
 
-        <!-- 2 ô chọn lá bài -->
         <div class="card-selectors">
             <div class="select-box">
                 <label>LÁ BÀI 1</label>
@@ -290,9 +315,8 @@
             </div>
         </div>
 
-        <button class="btn-start" id="startBtn" onclick="calculateResult()" disabled>BẮT ĐẦU</button>
+        <button type="button" class="btn-start" id="startBtn" disabled>BẮT ĐẦU</button>
 
-        <!-- Ô thứ 3 hiển thị kết quả P hoặc B -->
         <div class="result-container">
             <div class="result-label">KẾT QUẢ PHÂN TÍCH</div>
             <div class="result-box" id="resultOutput">--</div>
@@ -301,39 +325,25 @@
     </div>
 
     <script>
-        // 1. Đồng hồ trực tiếp
-        function updateClock() {
+        // 1. Đồng hồ thời gian thực đồng bộ trực tiếp với hệ thống
+        function updateRealTimeClock() {
             const now = new Date();
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const s = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('liveClock').textContent = `${h}:${m}:${s}`;
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
 
-        // 2. Quản lý mã truy cập & lượt dùng
+            document.getElementById('liveTime').textContent = `${hours}:${minutes}:${seconds}`;
+            document.getElementById('liveDate').textContent = `${day}/${month}/${year}`;
+        }
+        setInterval(updateRealTimeClock, 1000);
+        updateRealTimeClock();
+
+        // 2. Xử lý xác nhận mã NHM & quản lý 2 lượt
         let remainingTurns = 0;
         let isUnlocked = false;
 
         function verifyCode() {
-            const inputCode = document.getElementById('accessCode').value.trim();
-            const authMsg = document.getElementById('authMessage');
-
-            if (inputCode === "NHM") {
-                isUnlocked = true;
-                remainingTurns = 2;
-                document.getElementById('accessCode').value = "";
-                authMsg.style.color = "#00ff41";
-                authMsg.textContent = ">> MÃ HỢP LỆ! ĐÃ CẤP 2 LƯỢT LỆNH.";
-                document.getElementById('warningMsg').textContent = "";
-                document.getElementById('resultOutput').textContent = "--";
-                document.getElementById('resultOutput').className = "result-box";
-                updateUIState();
-            } else {
-                authMsg.style.color = "#ff2a2a";
-                authMsg.textContent = ">> SAI MÃ TRUY CẬP!";
-            }
-        }
-
-        function updateUIState() {
