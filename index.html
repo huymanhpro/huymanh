@@ -214,8 +214,8 @@
         <div class="header">
             <div class="logo">NHM</div>
             <div class="clock-box">
-                <div class="clock-time" id="liveTime">--:--:--</div>
-                <div class="clock-date" id="liveDate">--/--/----</div>
+                <div class="clock-time" id="liveTime">00:00:00</div>
+                <div class="clock-date" id="liveDate">00/00/0000</div>
             </div>
         </div>
 
@@ -263,7 +263,7 @@
             </div>
         </div>
 
-        <button type="button" class="btn-start" id="startBtn">BẮT ĐẦU</button>
+        <button type="button" class="btn-start" id="startBtn" onclick="calculateResult()">BẮT ĐẦU</button>
 
         <div class="result-container">
             <div class="result-label">KẾT QUẢ PHÂN TÍCH</div>
@@ -273,72 +273,69 @@
     </div>
 
     <script>
-        // 1. Đồng hồ thời gian thực theo múi giờ Việt Nam (giờ hiện tại)
         function updateRealTimeClock() {
             const now = new Date();
-            const timeStr = now.toLocaleTimeString('vi-VN', {
-                timeZone: 'Asia/Ho_Chi_Minh',
-                hour12: false,
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
-            const dateStr = now.toLocaleDateString('vi-VN', {
-                timeZone: 'Asia/Ho_Chi_Minh',
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            });
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const mo = String(now.getMonth() + 1).padStart(2, '0');
+            const y = now.getFullYear();
 
-            document.getElementById('liveTime').textContent = timeStr;
-            document.getElementById('liveDate').textContent = dateStr;
+            document.getElementById('liveTime').textContent = h + ":" + m + ":" + s;
+            document.getElementById('liveDate').textContent = d + "/" + mo + "/" + y;
         }
         setInterval(updateRealTimeClock, 1000);
         updateRealTimeClock();
 
-        // 2. Quản lý 2 lượt sử dụng
         let remainingTurns = 2;
-
-        function updateUIState() {
-            const turnsEl = document.getElementById('turnsLeft');
-            const card1 = document.getElementById('card1');
-            const card2 = document.getElementById('card2');
-            const startBtn = document.getElementById('startBtn');
-
-            turnsEl.textContent = remainingTurns;
-
-            if (remainingTurns <= 0) {
-                turnsEl.style.color = "#ff2a2a";
-                card1.disabled = true;
-                card2.disabled = true;
-                startBtn.disabled = true;
-                document.getElementById('warningMsg').textContent = "Hết lượt vui lòng nạp tiền!";
-            }
-        }
-
-        // 3. Công thức tính tổng 12 lá còn lại & rút gọn 1 chữ số
-        const deck = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
         function getCardValue(card) {
             if (card === "A") return 1;
-            if (["10", "J", "Q", "K"].includes(card)) return 0;
+            if (card === "10" || card === "J" || card === "Q" || card === "K") return 0;
             return parseInt(card, 10);
         }
 
         function sumRemaining12Cards(selectedCard) {
+            const deck = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
             let total = 0;
             let removed = false;
-            for (let c of deck) {
-                if (c === selectedCard && !removed) {
+            for (let i = 0; i < deck.length; i++) {
+                if (deck[i] === selectedCard && !removed) {
                     removed = true;
                     continue;
                 }
-                total += getCardValue(c);
+                total += getCardValue(deck[i]);
             }
             return total;
         }
 
         function reduceToSingleDigit(num) {
             while (num >= 10) {
-                num = String(num)
-                    .split('')
+                let sum = 0;
+                const str = String(num);
+                for (let i = 0; i < str.length; i++) {
+                    sum += parseInt(str[i], 10);
+                }
+                num = sum;
+            }
+            return num;
+        }
+
+        function calculateResult() {
+            if (remainingTurns <= 0) return;
+
+            const c1 = document.getElementById('card1').value;
+            const c2 = document.getElementById('card2').value;
+
+            const sum1 = sumRemaining12Cards(c1);
+            const sum2 = sumRemaining12Cards(c2);
+            const combinedSum = sum1 + sum2;
+            const finalDigit = reduceToSingleDigit(combinedSum);
+
+            const resultBox = document.getElementById('resultOutput');
+            if (finalDigit % 2 !== 0) {
+                resultBox.textContent = "P";
+                resultBox.className = "result-box color-p";
+            } else {
+                resultBox.textContent = "B";
