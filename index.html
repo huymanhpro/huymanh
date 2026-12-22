@@ -57,22 +57,22 @@
         }
 
         .logo {
-            font-size: 30px;
+            font-size: 32px;
             font-weight: bold;
-            letter-spacing: 4px;
+            letter-spacing: 5px;
             text-shadow: 0 0 10px #00ff41;
         }
 
         .clock-box {
             text-align: right;
             background: #001a05;
-            padding: 6px 10px;
+            padding: 6px 12px;
             border: 1px solid #00ff41;
             border-radius: 4px;
         }
 
         .clock-time {
-            font-size: 16px;
+            font-size: 18px;
             font-weight: bold;
             color: #00ff41;
         }
@@ -83,62 +83,19 @@
             margin-top: 2px;
         }
 
-        .auth-section {
-            margin-bottom: 20px;
-            padding: 15px;
-            border: 1px solid #004d13;
-            background: #020d04;
-            border-radius: 5px;
-        }
-
-        .auth-row {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-        }
-
-        /* Ẩn hoàn toàn nút con mắt trên mọi trình duyệt */
-        input[type="password"]::-ms-reveal,
-        input[type="password"]::-ms-clear {
-            display: none;
-        }
-
-        .auth-section input {
-            background: #000;
-            border: 1px solid #00ff41;
-            color: #00ff41;
-            padding: 10px;
-            flex: 1;
-            font-size: 16px;
-            outline: none;
-            text-align: center;
-            letter-spacing: 3px;
-        }
-
-        .auth-section button {
-            background: #00ff41;
-            color: #000;
-            border: none;
-            padding: 10px 16px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 14px;
-            transition: 0.2s;
-        }
-
-        .auth-section button:hover {
-            background: #00cc33;
-            box-shadow: 0 0 10px #00ff41;
-        }
-
         .status-bar {
             margin-bottom: 20px;
-            font-size: 14px;
+            padding: 10px;
+            background: #020d04;
+            border: 1px solid #004d13;
+            border-radius: 4px;
+            font-size: 15px;
             color: #a3ffb8;
         }
 
         .turns-count {
             font-weight: bold;
+            font-size: 18px;
             color: #ffff00;
         }
 
@@ -166,7 +123,7 @@
             background: #000;
             color: #00ff41;
             border: 1px solid #00ff41;
-            font-size: 18px;
+            font-size: 20px;
             font-weight: bold;
             text-align: center;
             outline: none;
@@ -209,7 +166,7 @@
             border: 2px solid #00ff41;
             padding: 20px;
             background: #000;
-            min-height: 115px;
+            min-height: 120px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -223,7 +180,7 @@
         }
 
         .result-box {
-            font-size: 52px;
+            font-size: 56px;
             font-weight: bold;
             text-shadow: 0 0 15px currentColor;
         }
@@ -257,28 +214,19 @@
         <div class="header">
             <div class="logo">NHM</div>
             <div class="clock-box">
-                <div class="clock-time" id="liveTime">00:00:00</div>
-                <div class="clock-date" id="liveDate">00/00/0000</div>
+                <div class="clock-time" id="liveTime">--:--:--</div>
+                <div class="clock-date" id="liveDate">--/--/----</div>
             </div>
-        </div>
-
-        <div class="auth-section">
-            <div class="auth-row">
-                <input type="password" id="accessCode" placeholder="NHẬP MÃ..." autocomplete="new-password">
-                <button type="button" id="btnVerify">XÁC NHẬN</button>
-            </div>
-            <div id="authMessage" style="margin-top: 8px; font-size: 12px;"></div>
         </div>
 
         <div class="status-bar">
-            TRẠNG THÁI: <span id="sysStatus" style="color: #ff2a2a;">ĐANG KHÓA</span> | 
-            LƯỢT CÒN: <span id="turnsLeft" class="turns-count">0</span>
+            LƯỢT LỆNH CÒN LẠI: <span id="turnsLeft" class="turns-count">2</span>
         </div>
 
         <div class="card-selectors">
             <div class="select-box">
                 <label>LÁ BÀI 1</label>
-                <select id="card1" disabled>
+                <select id="card1">
                     <option value="A">A</option>
                     <option value="2">2</option>
                     <option value="3">3</option>
@@ -297,7 +245,7 @@
 
             <div class="select-box">
                 <label>LÁ BÀI 2</label>
-                <select id="card2" disabled>
+                <select id="card2">
                     <option value="A">A</option>
                     <option value="2">2</option>
                     <option value="3">3</option>
@@ -315,7 +263,7 @@
             </div>
         </div>
 
-        <button type="button" class="btn-start" id="startBtn" disabled>BẮT ĐẦU</button>
+        <button type="button" class="btn-start" id="startBtn">BẮT ĐẦU</button>
 
         <div class="result-container">
             <div class="result-label">KẾT QUẢ PHÂN TÍCH</div>
@@ -325,25 +273,72 @@
     </div>
 
     <script>
-        // 1. Đồng hồ thời gian thực đồng bộ trực tiếp với hệ thống
+        // 1. Đồng hồ thời gian thực theo múi giờ Việt Nam (giờ hiện tại)
         function updateRealTimeClock() {
             const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            
-            const day = String(now.getDate()).padStart(2, '0');
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const year = now.getFullYear();
+            const timeStr = now.toLocaleTimeString('vi-VN', {
+                timeZone: 'Asia/Ho_Chi_Minh',
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            const dateStr = now.toLocaleDateString('vi-VN', {
+                timeZone: 'Asia/Ho_Chi_Minh',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
 
-            document.getElementById('liveTime').textContent = `${hours}:${minutes}:${seconds}`;
-            document.getElementById('liveDate').textContent = `${day}/${month}/${year}`;
+            document.getElementById('liveTime').textContent = timeStr;
+            document.getElementById('liveDate').textContent = dateStr;
         }
         setInterval(updateRealTimeClock, 1000);
         updateRealTimeClock();
 
-        // 2. Xử lý xác nhận mã NHM & quản lý 2 lượt
-        let remainingTurns = 0;
-        let isUnlocked = false;
+        // 2. Quản lý 2 lượt sử dụng
+        let remainingTurns = 2;
 
-        function verifyCode() {
+        function updateUIState() {
+            const turnsEl = document.getElementById('turnsLeft');
+            const card1 = document.getElementById('card1');
+            const card2 = document.getElementById('card2');
+            const startBtn = document.getElementById('startBtn');
+
+            turnsEl.textContent = remainingTurns;
+
+            if (remainingTurns <= 0) {
+                turnsEl.style.color = "#ff2a2a";
+                card1.disabled = true;
+                card2.disabled = true;
+                startBtn.disabled = true;
+                document.getElementById('warningMsg').textContent = "Hết lượt vui lòng nạp tiền!";
+            }
+        }
+
+        // 3. Công thức tính tổng 12 lá còn lại & rút gọn 1 chữ số
+        const deck = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+        function getCardValue(card) {
+            if (card === "A") return 1;
+            if (["10", "J", "Q", "K"].includes(card)) return 0;
+            return parseInt(card, 10);
+        }
+
+        function sumRemaining12Cards(selectedCard) {
+            let total = 0;
+            let removed = false;
+            for (let c of deck) {
+                if (c === selectedCard && !removed) {
+                    removed = true;
+                    continue;
+                }
+                total += getCardValue(c);
+            }
+            return total;
+        }
+
+        function reduceToSingleDigit(num) {
+            while (num >= 10) {
+                num = String(num)
+                    .split('')
