@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NHM SYSTEM - TERMINAL</title>
+    <title>NHM HACK SYSTEM</title>
     <style>
         * {
             box-sizing: border-box;
@@ -11,7 +11,6 @@
             padding: 0;
             font-family: 'Courier New', Courier, monospace;
         }
-
         body {
             background-color: #050505;
             color: #00ff41;
@@ -19,323 +18,252 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            overflow: hidden;
-            position: relative;
+            padding: 15px;
         }
-
-        canvas#matrix {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            opacity: 0.25;
-            pointer-events: none;
-        }
-
-        .container {
-            position: relative;
-            z-index: 10;
-            background: rgba(10, 15, 10, 0.92);
+        .box {
+            background: #0a0f0a;
             border: 2px solid #00ff41;
-            box-shadow: 0 0 25px rgba(0, 255, 65, 0.4);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.35);
+            width: 100%;
+            max-width: 400px;
             padding: 25px;
-            width: 92%;
-            max-width: 460px;
             border-radius: 8px;
             text-align: center;
         }
-
-        .header {
+        .top {
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px dashed #00ff41;
-            padding-bottom: 15px;
-            margin-bottom: 20px;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
         }
-
         .logo {
-            font-size: 32px;
+            font-size: 30px;
             font-weight: bold;
-            letter-spacing: 5px;
-            text-shadow: 0 0 10px #00ff41;
+            letter-spacing: 4px;
+            text-shadow: 0 0 8px #00ff41;
         }
-
-        .clock-box {
-            text-align: right;
-            background: #001a05;
-            padding: 6px 12px;
+        .clock {
+            font-size: 16px;
+            font-weight: bold;
+            background: #001f07;
+            padding: 5px 10px;
             border: 1px solid #00ff41;
             border-radius: 4px;
         }
-
-        .clock-time {
-            font-size: 18px;
-            font-weight: bold;
-            color: #00ff41;
-        }
-
-        .clock-date {
-            font-size: 11px;
-            color: #8cffaa;
-            margin-top: 2px;
-        }
-
-        .status-bar {
-            margin-bottom: 20px;
-            padding: 10px;
+        .turns-bar {
             background: #020d04;
             border: 1px solid #004d13;
+            padding: 8px;
+            margin-bottom: 18px;
             border-radius: 4px;
-            font-size: 15px;
-            color: #a3ffb8;
+            font-size: 14px;
         }
-
-        .turns-count {
-            font-weight: bold;
-            font-size: 18px;
+        .turns-num {
             color: #ffff00;
+            font-weight: bold;
+            font-size: 17px;
         }
-
-        .card-selectors {
+        .row {
             display: flex;
-            justify-content: space-between;
             gap: 15px;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
-
-        .select-box {
+        .col {
             flex: 1;
         }
-
-        .select-box label {
+        label {
             display: block;
-            margin-bottom: 8px;
             font-size: 13px;
-            text-transform: uppercase;
+            margin-bottom: 8px;
         }
-
         select {
             width: 100%;
             padding: 12px;
             background: #000;
             color: #00ff41;
             border: 1px solid #00ff41;
-            font-size: 20px;
+            font-size: 22px;
             font-weight: bold;
             text-align: center;
             outline: none;
-            cursor: pointer;
         }
-
         select:disabled {
             border-color: #333;
             color: #555;
-            cursor: not-allowed;
         }
-
-        .btn-start {
+        button {
             width: 100%;
             padding: 15px;
-            background: transparent;
-            border: 2px solid #00ff41;
-            color: #00ff41;
-            font-size: 20px;
-            font-weight: bold;
-            letter-spacing: 3px;
-            cursor: pointer;
-            transition: 0.3s;
-            margin-bottom: 25px;
-        }
-
-        .btn-start:hover:not(:disabled) {
             background: #00ff41;
             color: #000;
-            box-shadow: 0 0 20px #00ff41;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-bottom: 20px;
         }
-
-        .btn-start:disabled {
-            border-color: #333;
+        button:active:not(:disabled) {
+            background: #00b32d;
+        }
+        button:disabled {
+            background: #222;
             color: #555;
             cursor: not-allowed;
         }
-
-        .result-container {
+        .result-area {
             border: 2px solid #00ff41;
-            padding: 20px;
             background: #000;
-            min-height: 120px;
+            padding: 20px;
+            min-height: 125px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
         }
-
-        .result-label {
+        .result-title {
             font-size: 12px;
-            margin-bottom: 10px;
             color: #888;
+            margin-bottom: 8px;
         }
-
-        .result-box {
-            font-size: 56px;
+        .result-text {
+            font-size: 60px;
             font-weight: bold;
-            text-shadow: 0 0 15px currentColor;
+            line-height: 1;
         }
-
-        .color-p {
+        .blue-p {
             color: #00a8ff;
+            text-shadow: 0 0 15px #00a8ff;
         }
-
-        .color-b {
+        .red-b {
             color: #ff2a2a;
+            text-shadow: 0 0 15px #ff2a2a;
         }
-
-        .alert-msg {
+        .warning {
             color: #ff2a2a;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
-            margin-top: 10px;
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-            50% { opacity: 0.4; }
+            margin-top: 12px;
         }
     </style>
 </head>
 <body>
 
-    <canvas id="matrix"></canvas>
+<div class="box">
+    <div class="top">
+        <div class="logo">NHM</div>
+        <div class="clock" id="clock">00:00:00</div>
+    </div>
 
-    <div class="container">
-        <div class="header">
-            <div class="logo">NHM</div>
-            <div class="clock-box">
-                <div class="clock-time" id="liveTime">00:00:00</div>
-                <div class="clock-date" id="liveDate">00/00/0000</div>
-            </div>
+    <div class="turns-bar">
+        LƯỢT NHẬP CÒN LẠI: <span class="turns-num" id="turns">2</span>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <label>CHỌN SỐ 1</label>
+            <select id="num1">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+            </select>
         </div>
-
-        <div class="status-bar">
-            LƯỢT LỆNH CÒN LẠI: <span id="turnsLeft" class="turns-count">2</span>
-        </div>
-
-        <div class="card-selectors">
-            <div class="select-box">
-                <label>LÁ BÀI 1</label>
-                <select id="card1">
-                    <option value="A">A</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10">10</option>
-                    <option value="J">J</option>
-                    <option value="Q">Q</option>
-                    <option value="K">K</option>
-                </select>
-            </div>
-
-            <div class="select-box">
-                <label>LÁ BÀI 2</label>
-                <select id="card2">
-                    <option value="A">A</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="4">4</option>
-                    <option value="5">5</option>
-                    <option value="6">6</option>
-                    <option value="7">7</option>
-                    <option value="8">8</option>
-                    <option value="9">9</option>
-                    <option value="10">10</option>
-                    <option value="J">J</option>
-                    <option value="Q">Q</option>
-                    <option value="K">K</option>
-                </select>
-            </div>
-        </div>
-
-        <button type="button" class="btn-start" id="startBtn" onclick="calculateResult()">BẮT ĐẦU</button>
-
-        <div class="result-container">
-            <div class="result-label">KẾT QUẢ PHÂN TÍCH</div>
-            <div class="result-box" id="resultOutput">--</div>
-            <div class="alert-msg" id="warningMsg"></div>
+        <div class="col">
+            <label>CHỌN SỐ 2</label>
+            <select id="num2">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+            </select>
         </div>
     </div>
 
-    <script>
-        function updateRealTimeClock() {
-            const now = new Date();
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const s = String(now.getSeconds()).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            const mo = String(now.getMonth() + 1).padStart(2, '0');
-            const y = now.getFullYear();
+    <button type="button" id="startBtn" onclick="runHack()">BẮT ĐẦU</button>
 
-            document.getElementById('liveTime').textContent = h + ":" + m + ":" + s;
-            document.getElementById('liveDate').textContent = d + "/" + mo + "/" + y;
-        }
-        setInterval(updateRealTimeClock, 1000);
-        updateRealTimeClock();
+    <div class="result-area">
+        <div class="result-title">KẾT QUẢ</div>
+        <div class="result-text" id="output">--</div>
+        <div class="warning" id="msg"></div>
+    </div>
+</div>
 
-        let remainingTurns = 2;
+<script>
+    var turnsLeft = 2;
 
-        function getCardValue(card) {
-            if (card === "A") return 1;
-            if (card === "10" || card === "J" || card === "Q" || card === "K") return 0;
-            return parseInt(card, 10);
-        }
+    // Đồng hồ thời gian thực
+    function updateClock() {
+        var now = new Date();
+        var h = String(now.getHours()).padStart(2, '0');
+        var m = String(now.getMinutes()).padStart(2, '0');
+        var s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').innerText = h + ":" + m + ":" + s;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
 
-        function sumRemaining12Cards(selectedCard) {
-            const deck = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-            let total = 0;
-            let removed = false;
-            for (let i = 0; i < deck.length; i++) {
-                if (deck[i] === selectedCard && !removed) {
-                    removed = true;
-                    continue;
-                }
-                total += getCardValue(deck[i]);
+    // Công thức tính toán + trừ lượt
+    function runHack() {
+        if (turnsLeft <= 0) return;
+
+        var a = parseInt(document.getElementById('num1').value, 10);
+        var b = parseInt(document.getElementById('num2').value, 10);
+
+        // Tổng còn lại ở 2 ô trừ số đã chọn
+        var sumRemaining = (45 - a) + (45 - b);
+
+        // Chia cho tổng 2 số đã chọn
+        var divided = sumRemaining / (a + b);
+
+        // Lấy phần nguyên và cộng dồn các chữ số cho tới khi còn 1 chữ số
+        var integerPart = Math.floor(divided);
+        while (integerPart >= 10) {
+            var tempSum = 0;
+            var digits = String(integerPart);
+            for (var i = 0; i < digits.length; i++) {
+                tempSum += parseInt(digits[i], 10);
             }
-            return total;
+            integerPart = tempSum;
         }
 
-        function reduceToSingleDigit(num) {
-            while (num >= 10) {
-                let sum = 0;
-                const str = String(num);
-                for (let i = 0; i < str.length; i++) {
-                    sum += parseInt(str[i], 10);
-                }
-                num = sum;
-            }
-            return num;
+        // Hiển thị P (xanh dương) nếu lẻ, B (đỏ) nếu chẵn
+        var out = document.getElementById('output');
+        if (integerPart % 2 !== 0) {
+            out.innerText = "P";
+            out.className = "result-text blue-p";
+        } else {
+            out.innerText = "B";
+            out.className = "result-text red-b";
         }
 
-        function calculateResult() {
-            if (remainingTurns <= 0) return;
+        // Trừ lượt sử dụng
+        turnsLeft--;
+        var turnsEl = document.getElementById('turns');
+        turnsEl.innerText = turnsLeft;
 
-            const c1 = document.getElementById('card1').value;
-            const c2 = document.getElementById('card2').value;
+        if (turnsLeft <= 0) {
+            turnsEl.style.color = "#ff2a2a";
+            document.getElementById('num1').disabled = true;
+            document.getElementById('num2').disabled = true;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('msg').innerText = "Hết lượt vui lòng nạp tiền!";
+        }
+    }
+</script>
 
-            const sum1 = sumRemaining12Cards(c1);
-            const sum2 = sumRemaining12Cards(c2);
-            const combinedSum = sum1 + sum2;
-            const finalDigit = reduceToSingleDigit(combinedSum);
-
-            const resultBox = document.getElementById('resultOutput');
-            if (finalDigit % 2 !== 0) {
-                resultBox.textContent = "P";
-                resultBox.className = "result-box color-p";
-            } else {
-                resultBox.textContent = "B";
+</body>
+</html>
