@@ -181,13 +181,8 @@
             display: none;
         }
 
-        /* --- 2 Ô CHỨC NĂNG PHÍA DƯỚI --- */
-        .action-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-        .feature-box {
+        /* --- Ô LIÊN HỆ HỖ TRỢ PHÍA DƯỚI --- */
+        .support-box {
             background: rgba(30, 41, 59, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 18px;
@@ -203,21 +198,21 @@
             justify-content: center;
             gap: 8px;
         }
-        .feature-box:hover {
+        .support-box:hover {
             transform: translateY(-4px);
-            border-color: rgba(253, 224, 71, 0.55);
+            border-color: rgba(56, 189, 248, 0.6);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
         }
-        .feature-icon {
+        .support-icon {
             font-size: 32px;
         }
-        .feature-title {
-            font-size: 15.5px;
+        .support-title {
+            font-size: 16px;
             font-weight: 700;
             color: #f8fafc;
         }
-        .feature-desc {
-            font-size: 12px;
+        .support-desc {
+            font-size: 12.5px;
             color: #94a3b8;
         }
 
@@ -285,53 +280,41 @@
             border-radius: 6px;
         }
 
-        /* --- MÀN HÌNH CHƠI PHÁO HOA TOÀN MÀN HÌNH --- */
-        #firework-modal {
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
-            z-index: 100;
-            display: none;
+        @media (max-width: 600px) {
+            .header-spacer { display: none; }
+            .online-widget { width: 215px; bottom: 10px; right: 10px; }
         }
-        #fw-canvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-        .fw-top-bar {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            right: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 105;
-            pointer-events: none;
-        }
-        .btn-back {
-            pointer-events: auto;
-            background: rgba(255, 255, 255, 0.15);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 13px;
-            cursor: pointer;
-            backdrop-filter: blur(6px);
-        }
-        .fw-title {
-            color: rgba(255, 223, 128, 0.95);
-            font-weight: 700;
-            letter-spacing: 5px;
-            text-shadow: 0 0 10px rgba(255, 190, 50, 0.8);
-        }
-        .fw-hint {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: rgba(255, 255, 255, 0.45);
-            font-size: 12px;
-            pointer-events: none;
-            z-index: 105;
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-spacer"></div>
+        <div class="logo-nhm">NHM</div>
+        <div class="live-clock" id="clock">00:00:00</div>
+    </header>
+
+    <main>
+        <div class="ai-card">
+            <div class="ai-title">
+                <span>🤖 Trợ Lý</span>
+                <span class="version-tag">AI 6.1</span>
+                <span class="status-badge" id="lock-status">Đang khóa</span>
+            </div>
+
+            <div class="unlock-box" id="unlock-section">
+                <input type="text" id="code-input" class="input-field" placeholder="Nhập mã kích hoạt để dùng AI 6.1...">
+                <button class="btn btn-unlock" onclick="checkCode()">Mở khóa</button>
+            </div>
+            <div class="error-msg" id="code-error">❌ Mã kích hoạt không đúng! Vui lòng liên hệ hỗ trợ để nhận mã.</div>
+
+            <div class="search-box">
+                <input type="text" id="ai-query" class="input-field" placeholder="Vui lòng nhập mã kích hoạt phía trên trước..." disabled onkeypress="if(event.key==='Enter') askAI()">
+                <button class="btn btn-search" id="btn-ask" onclick="askAI()" disabled>Tra cứu</button>
+            </div>
+
+            <div class="ai-response" id="ai-output"></div>
+        </div>
+
+        <a href="https://facebook.com" target="_blank" class="support-box">
+            <div class="support-icon">💬</div>
